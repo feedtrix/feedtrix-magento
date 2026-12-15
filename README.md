@@ -36,6 +36,14 @@ Settings are stored in the `flag` table (`feedtrix_settings`), and the API key i
 
 Tested on Magento Open Source 2.4.8 with PHP 8.3. Requires Magento 2.4.6 or newer and PHP 8.1 or newer.
 
+## Links
+
+- [FeedTrix](https://feedtrix.com)
+- [Magento 2 integration and installation guide](https://feedtrix.com/integrations/magento)
+- [Developer documentation (API, webhooks, MCP)](https://developer.feedtrix.com/en)
+- [Free AI readiness audit for online stores](https://feedtrix.com/ai-audit)
+- Contact: contact@feedtrix.com
+
 ## License
 
 OSL-3.0
