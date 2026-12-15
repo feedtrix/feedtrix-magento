@@ -1,0 +1,43 @@
+# Release of the FeedTrix Magento module: push a tag "v1.2.3" matching "version" in composer.json and Settings::VERSION.
+# Builds feedtrix.zip (app/code/FeedTrix/Connector, no keys, no dev files) and attaches it to a GitHub release.
+# The FeedTrix dashboard links "Download module" to feedtrix.zip from the latest release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(jq -r .version composer.json)
+          constant=$(sed -n "s/^ *public const VERSION = '\(.*\)';/\1/p" Model/Settings.php)
+          echo "tag=$tag version=$version constant=$constant"
+          [ "$tag" = "$version" ] && [ "$tag" = "$constant" ] || { echo "::error::Tag, version in composer.json and VERSION in Model/Settings.php must match"; exit 1; }
+          grep -q "^## $tag\$" CHANGELOG.md || { echo "::error::No '## $tag' entry in CHANGELOG.md"; exit 1; }
+
+      - name: PHP 8.1 syntax
+        run: docker run --rm -v "$PWD:/p" -w /p php:8.1-cli sh -c 'find . -name "*.php" -o -name "*.phtml" | xargs -n1 php -l > /dev/null'
+
+      - name: Build feedtrix.zip
+        run: |
+          mkdir -p build/app/code/FeedTrix/Connector
+          rsync -a --exclude='.*' --exclude='/build' --exclude='feedtrix-config.*' ./ build/app/code/FeedTrix/Connector/
+          (cd build && zip -qr ../feedtrix.zip app)
+          unzip -l feedtrix.zip | tail -1
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" feedtrix.zip --title "FeedTrix ${GITHUB_REF_NAME#v}" --notes "$notes"

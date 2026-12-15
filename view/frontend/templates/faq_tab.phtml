@@ -1,0 +1,10 @@
+<?php
+/** @var \FeedTrix\Connector\Block\FaqTab $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<div class="feedtrix-faq">
+    <?php foreach ($block->faq() as $item): ?>
+        <h3><?= $escaper->escapeHtml($item['q']) ?></h3>
+        <p><?= $escaper->escapeHtml($item['a']) ?></p>
+    <?php endforeach; ?>
+</div>

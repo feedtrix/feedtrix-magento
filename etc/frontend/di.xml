@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- /llms.txt, /llms-full.txt, /llms-full/{n}.txt and /{IndexNow key}.txt in the store root (frontend area: the global list is replaced here) -->
+    <type name="Magento\Framework\App\RouterList">
+        <arguments>
+            <argument name="routerList" xsi:type="array">
+                <item name="feedtrix" xsi:type="array">
+                    <item name="class" xsi:type="string">FeedTrix\Connector\Controller\Router</item>
+                    <item name="disable" xsi:type="boolean">false</item>
+                    <item name="sortOrder" xsi:type="string">15</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <!-- JSON-LD on product pages, before the full page cache stores the page -->
+    <type name="Magento\Framework\Controller\ResultInterface">
+        <plugin name="feedtrix_product_json_ld" type="FeedTrix\Connector\Plugin\ProductPageJsonLd" sortOrder="-10"/>
+    </type>
+</config>

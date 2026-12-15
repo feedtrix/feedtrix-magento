@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <!-- product changes from the admin, import and Magento REST API -> webhook to FeedTrix after the request ends -->
+    <event name="catalog_product_save_after">
+        <observer name="feedtrix_product_saved" instance="FeedTrix\Connector\Observer\ProductChanged"/>
+    </event>
+    <event name="catalog_product_delete_after">
+        <observer name="feedtrix_product_deleted" instance="FeedTrix\Connector\Observer\ProductChanged"/>
+    </event>
+    <event name="cataloginventory_stock_item_save_after">
+        <observer name="feedtrix_stock_saved" instance="FeedTrix\Connector\Observer\ProductChanged"/>
+    </event>
+    <!-- AI sales attribution: the ft_ai_source cookie goes with the order (Luma checkout places it through the REST API, so not in etc/frontend) -->
+    <event name="checkout_submit_all_after">
+        <observer name="feedtrix_order_placed" instance="FeedTrix\Connector\Observer\OrderPlaced"/>
+    </event>
+    <!-- paid order with an AI visit source -> order.created (online capture and invoices from the admin) -->
+    <event name="sales_order_invoice_pay">
+        <observer name="feedtrix_invoice_paid" instance="FeedTrix\Connector\Observer\InvoicePaid"/>
+    </event>
+</config>

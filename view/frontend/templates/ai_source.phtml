@@ -1,0 +1,8 @@
+<?php
+/** @var \FeedTrix\Connector\Block\AiSource $block */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+$script = $block->script();
+if ('' !== $script && preg_match('#^<script id="feedtrix-ai-source">(.*)</script>\s*$#s', $script, $m)) {
+    // through the secure renderer: a CSP nonce when the store enforces CSP
+    echo /* @noEscape */ $secureRenderer->renderTag('script', ['id' => 'feedtrix-ai-source'], $m[1], false);
+}

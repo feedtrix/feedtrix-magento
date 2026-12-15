@@ -1,0 +1,12 @@
+{
+    "feedtrix_order": {
+        "column": {
+            "order_id": true,
+            "attribution": true,
+            "reported_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

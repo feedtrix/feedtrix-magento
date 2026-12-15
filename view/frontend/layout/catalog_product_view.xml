@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- questions and answers from FeedTrix as a product tab (faq_tab switch, off by default) -->
+        <referenceBlock name="product.info.details">
+            <block class="FeedTrix\Connector\Block\FaqTab" name="feedtrix.faq.tab" template="FeedTrix_Connector::faq_tab.phtml" group="detailed_info">
+                <arguments>
+                    <argument translate="true" name="title" xsi:type="string">Questions and answers</argument>
+                    <argument name="sort_order" xsi:type="string">40</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

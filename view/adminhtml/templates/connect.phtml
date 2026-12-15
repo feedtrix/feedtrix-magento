@@ -1,0 +1,260 @@
+<?php
+/** @var \FeedTrix\Connector\Block\Adminhtml\Connect $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$settings = $block->settings();
+$account = (array) $settings->get('account', []);
+$formKey = $escaper->escapeHtmlAttr($block->getFormKey());
+$post = $escaper->escapeUrl($block->postUrl());
+$panelUrl = $settings->panelUrl();
+$icons = [
+    'box' => 'M21 7.5 12 3 3 7.5m18 0-9 4.5m9-4.5v9L12 21m0-9L3 7.5m9 4.5v9M3 7.5v9L12 21',
+    'bot' => 'M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Z',
+    'cart' => 'M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z',
+    'trend' => 'M2.25 18 9 11.25l4.306 4.306a11.95 11.95 0 0 1 5.814-5.518l2.74-1.22m0 0-5.94-2.281m5.94 2.28-2.28 5.941',
+    'sync' => 'M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99',
+    'doc' => 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z',
+    'feed' => 'M12.75 19.5v-.75a7.5 7.5 0 0 0-7.5-7.5H4.5m0-6.75h.75c7.87 0 14.25 6.38 14.25 14.25v.75M6 18.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z',
+    'wrench' => 'M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z',
+    'external' => 'M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25',
+];
+$icon = static fn (string $name) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="'.$icons[$name].'"/></svg>';
+$date = static fn (?string $iso, string $format) => $iso ? date($format, strtotime($iso)) : '';
+$shopHost = preg_replace('#^https?://#', '', $settings->shopUrl());
+?>
+<div class="ftx">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gOk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs></svg>
+
+<?php if (!$settings->isConnected()): ?>
+<section class="hero">
+    <div>
+        <span class="pill pill-off"><span class="dot dot-off"></span><?= $block->textHtml('Not connected') ?></span>
+        <h1><?= $block->textHtml('Your store in AI search engines') ?></h1>
+        <div class="hero-meta"><span class="chip"><?= $escaper->escapeHtml($shopHost) ?></span></div>
+    </div>
+</section>
+<section class="card card-gap">
+    <div class="card-head"><span class="ico g-blue"><?= /* @noEscape */ $icon('sync') ?></span><div><h2><?= $block->textHtml('Connect your store to FeedTrix') ?></h2><p class="muted small"><?= $block->textHtml('Add this store in the FeedTrix panel, then copy its keys from: Stores → Your store → Integration keys.') ?></p></div></div>
+    <form method="post" action="<?= /* @noEscape */ $post ?>">
+        <input type="hidden" name="form_key" value="<?= /* @noEscape */ $formKey ?>">
+        <div class="field"><label for="ftx-store-key">Store Key</label><input id="ftx-store-key" type="text" name="store_key" required pattern="ftx_[a-f0-9]{24}" placeholder="ftx_…" value="<?= $escaper->escapeHtmlAttr($block->old('store_key')) ?>"></div>
+        <div class="field"><label for="ftx-api-key"><?= $block->textHtml('API key') ?></label><input id="ftx-api-key" type="password" name="api_key" required autocomplete="off"></div>
+        <button type="submit" name="op" value="keys" class="btn"><?= $block->textHtml('Connect store') ?></button>
+    </form>
+</section>
+<?php else:
+    $s = $block->summary();
+    $tab = $block->tab();
+    $feedSwitches = $block->feedSwitches();
+    $feeds = array_filter((array) ($s['feeds'] ?? []), static fn ($url, $name) => $feedSwitches['feed_'.$name] ?? true, \ARRAY_FILTER_USE_BOTH);
+?>
+<section class="hero">
+    <div>
+        <?php if ($s && empty($s['active'])): ?>
+            <span class="pill pill-off"><span class="dot dot-off"></span><?= $block->textHtml('Subscription inactive') ?></span>
+        <?php else: ?>
+            <span class="pill"><span class="dot"></span><?= $block->textHtml('Connected to FeedTrix') ?></span>
+        <?php endif; ?>
+        <h1><?= $block->textHtml('Your store in AI search engines') ?></h1>
+        <div class="hero-meta">
+            <span class="chip"><?= $escaper->escapeHtml($shopHost) ?></span>
+            <?php if ($s): ?><span class="chip"><?= $block->textHtml('Plan') ?> <b><?= $escaper->escapeHtml((string) $s['plan']) ?></b><?php if (!empty($s['paid_until'])): ?> · <?= $block->textHtml('until %1', $date($s['paid_until'], 'd.m.Y')) ?><?php endif; ?></span><?php endif; ?>
+            <?php if (!empty($s['last_sync_at'])): ?><span class="chip"><?= $block->textHtml('Synced %1', $date($s['last_sync_at'], 'd.m H:i')) ?></span><?php endif; ?>
+        </div>
+    </div>
+    <?php if ('' !== $panelUrl): ?><a class="btn btn-light" href="<?= $escaper->escapeUrl($panelUrl) ?>" target="_blank" rel="noopener"><?= $block->textHtml('Open FeedTrix panel') ?> <?= /* @noEscape */ $icon('external') ?></a><?php endif; ?>
+</section>
+
+<nav class="tabs" aria-label="<?= $block->textHtml('View') ?>">
+    <a href="<?= $escaper->escapeUrl($block->tabUrl('overview')) ?>" class="tab<?= 'settings' !== $tab ? ' tab-on' : '' ?>"><?= $block->textHtml('Overview') ?></a>
+    <a href="<?= $escaper->escapeUrl($block->tabUrl('settings')) ?>" class="tab<?= 'settings' === $tab ? ' tab-on' : '' ?>"><?= $block->textHtml('Settings') ?></a>
+</nav>
+
+<?php if ('settings' === $tab): ?>
+<section class="card card-gap">
+    <div class="card-head"><span class="ico g-slate"><?= /* @noEscape */ $icon('wrench') ?></span><div><h2><?= $block->textHtml('Settings') ?></h2><p class="muted small"><?= $block->textHtml('The same settings are available in the FeedTrix panel.') ?></p></div></div>
+    <form method="post" action="<?= /* @noEscape */ $post ?>">
+        <input type="hidden" name="form_key" value="<?= /* @noEscape */ $formKey ?>">
+        <ul class="toggles">
+            <?php foreach ($block::TOGGLES as $key => [$label, $hint]): ?>
+            <li>
+                <label for="ftx-set-<?= /* @noEscape */ $key ?>">
+                    <span><b><?= $block->textHtml($label) ?></b><br><span class="muted small"><?= $block->textHtml($hint) ?></span>
+                        <?php if ('json_ld' === $key): ?><br><span class="small warn-text"><?= $block->textHtml('This is the main feature of the module. Without it Google and AI will not see the attributes or FAQ of your products.') ?></span><?php endif; ?></span>
+                    <input type="checkbox" class="switch" id="ftx-set-<?= /* @noEscape */ $key ?>" name="<?= /* @noEscape */ $key ?>" value="1" <?= $settings->enabled($key) ? 'checked' : '' ?>>
+                </label>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+        <h3 class="toggles-head"><?= $block->textHtml('Product feeds') ?></h3>
+        <p class="muted small"><?= $block->textHtml('Feeds are served by FeedTrix. A feed that is off returns 404 at its address.') ?></p>
+        <ul class="toggles">
+            <?php foreach ($block::FEED_TOGGLES as $key => [$label, $hint]): ?>
+            <li>
+                <label for="ftx-set-<?= /* @noEscape */ $key ?>">
+                    <span><b><?= $block->textHtml($label) ?></b><br><span class="muted small"><?= $block->textHtml($hint) ?></span></span>
+                    <input type="checkbox" class="switch" id="ftx-set-<?= /* @noEscape */ $key ?>" name="<?= /* @noEscape */ $key ?>" value="1" <?= $feedSwitches[$key] ? 'checked' : '' ?>>
+                </label>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+        <button type="submit" name="op" value="settings" class="btn"><?= $block->textHtml('Save settings') ?></button>
+    </form>
+</section>
+<?php else: ?>
+
+<?php if (null === $s): ?>
+    <p class="notice"><?= $block->textHtml('Statistics from FeedTrix are not available right now. The module keeps working; try again in a moment.') ?></p>
+<?php endif; ?>
+<?php if (isset($account['verified']) && !$account['verified']): ?>
+    <p class="notice">✉ <?= $block->textHtml('Confirm your email address using the link from FeedTrix, then choose a plan in the panel (first days free).') ?></p>
+<?php endif; ?>
+<?php if ($s && empty($s['active'])): ?>
+    <p class="alert"><?= $block->textHtml('Your FeedTrix subscription is inactive: AI files and feeds are not generated. Choose a plan in the FeedTrix panel.') ?></p>
+<?php endif; ?>
+
+<?php if ($s):
+    $p = $s['products'];
+    if ($p['skipped'] > 0 || $p['total'] > $p['limit']): ?>
+    <section class="card card-warn card-gap" style="display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div><h2><?= $block->textHtml('Product limit exceeded') ?></h2>
+            <p class="muted small" style="margin:0"><?= $block->textHtml('Your plan covers up to %1 products.', $block->number($p['limit'])) ?><?php if ($p['skipped'] > 0): ?> <?= $block->textHtml('%1 products do not reach AI.', $block->number($p['skipped'])) ?><?php endif; ?> <?= $block->textHtml('Raise the limit in the FeedTrix panel: Plan and billing.') ?></p></div>
+        <?php if ('' !== $panelUrl): ?><a class="btn" href="<?= $escaper->escapeUrl($panelUrl) ?>" target="_blank" rel="noopener"><?= $block->textHtml('Raise the limit in the FeedTrix panel') ?> <?= /* @noEscape */ $icon('external') ?></a><?php endif; ?>
+    </section>
+    <?php endif; ?>
+
+<section class="stats" aria-label="<?= $block->textHtml('Key numbers') ?>">
+    <div class="stat">
+        <span class="ico g-blue"><?= /* @noEscape */ $icon('box') ?></span>
+        <span class="stat-label"><?= $block->textHtml('Products in AI') ?></span>
+        <span class="stat-value"><?= /* @noEscape */ $block->number($p['total']) ?></span>
+        <span class="stat-sub"><?= $block->textHtml('of %1 in your plan', $block->number($p['limit'])) ?><?php if ($p['skipped'] > 0): ?> · <span class="warn"><?= $block->textHtml('%1 over the limit', $p['skipped']) ?></span><?php endif; ?></span>
+        <span class="bar"><i style="width: <?= /* @noEscape */ $p['limit'] > 0 ? (int) round(max(2, min(100, $p['total'] / $p['limit'] * 100))) : 0 ?>%"></i></span>
+    </div>
+    <div class="stat">
+        <span class="ico g-violet"><?= /* @noEscape */ $icon('bot') ?></span>
+        <span class="stat-label"><?= $block->textHtml('AI bots and agents · 7 days') ?></span>
+        <span class="stat-value"><?= /* @noEscape */ $block->number($s['bots']['total_7d']) ?></span>
+        <span class="stat-sub"><?= $block->textHtml('AI agents read the catalog %1× · llms.txt fetched %2× in 30 days', (int) ($s['bots']['mcp_reads_7d'] ?? 0), (int) $s['bots']['llms_fetches_30d']) ?></span>
+    </div>
+    <div class="stat">
+        <?php $pct = (int) $s['commerce']['percent']; $c = 2 * 3.1416 * 26; ?>
+        <span class="stat-label"><?= $block->textHtml('AI shopping readiness') ?></span>
+        <div class="ring <?= /* @noEscape */ $pct >= 80 ? 'ring-ok' : ($pct >= 50 ? 'ring-warn' : 'ring-bad') ?>" style="margin-top:8px">
+            <svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="26" fill="none" stroke-width="8"/><circle class="val" cx="32" cy="32" r="26" fill="none" stroke-width="8" stroke-dasharray="<?= /* @noEscape */ $c ?>" stroke-dashoffset="<?= /* @noEscape */ $c * (1 - $pct / 100) ?>"/></svg>
+            <div><span class="stat-value"><?= /* @noEscape */ $pct ?>%</span><span class="stat-sub" style="display:block"><?= $block->textHtml('%1/%2 in feeds', (int) $s['commerce']['exportable'], (int) $s['commerce']['total']) ?></span></div>
+        </div>
+    </div>
+    <div class="stat">
+        <span class="ico g-green"><?= /* @noEscape */ $icon('trend') ?></span>
+        <span class="stat-label"><?= $block->textHtml('Orders from AI · month') ?></span>
+        <span class="stat-value"><?= /* @noEscape */ $settings->attributionEnabled() ? (int) $s['ai_orders_month'] : '–' ?></span>
+        <span class="stat-sub"><?php if (!$settings->attributionEnabled()): ?><?= $block->textHtml('Tracking off in Settings') ?> · <?php endif; ?><?= $block->textHtml('%1 changes submitted to Bing', $block->number($s['indexnow_urls'])) ?></span>
+    </div>
+    <p class="muted small"><?= $block->textHtml('Traffic from AI assistants usually starts after a few weeks: AI bots visit the store first, and only later do assistants start recommending products and sending customers.') ?></p>
+</section>
+
+<div class="grid2">
+    <section class="card">
+        <div class="card-head"><span class="ico g-violet"><?= /* @noEscape */ $icon('bot') ?></span><div><h2><?= $block->textHtml('Who reads your store') ?></h2><p class="muted small"><?= $block->textHtml('AI bots in the last 7 days') ?></p></div></div>
+        <?php if ([] === $s['bots']['by_bot']): ?>
+            <div class="empty"><?= $block->textHtml('AI bots have not visited the store yet.') ?></div>
+        <?php else: $top = (int) $s['bots']['by_bot'][0]['hits']; ?>
+            <ul class="bots">
+                <?php foreach ($s['bots']['by_bot'] as $b): ?>
+                    <li><span class="bot-name"><?= $escaper->escapeHtml((string) $b['bot']) ?></span><span class="bot-bar"><i style="width: <?= /* @noEscape */ $top > 0 ? (int) round(max(4, $b['hits'] / $top * 100)) : 0 ?>%"></i></span><span class="bot-n"><?= /* @noEscape */ (int) $b['hits'] ?></span></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
+    <section class="card">
+        <div class="card-head"><span class="ico g-amber"><?= /* @noEscape */ $icon('wrench') ?></span><div><h2><?= $block->textHtml('What to improve in the catalog') ?></h2><p class="muted small"><?= $block->textHtml('Gaps that lower visibility in ChatGPT and Google') ?></p></div></div>
+        <?php if ([] === $s['commerce']['issues']): ?>
+            <div class="empty"><span class="ok">✓</span> <?= $block->textHtml('Products have complete data for ChatGPT and Google.') ?></div>
+        <?php else: ?>
+            <ul class="issues">
+                <?php foreach ($s['commerce']['issues'] as $i): ?>
+                    <li><span><?= $escaper->escapeHtml((string) $i['issue']) ?></span><b><?= /* @noEscape */ (int) $i['count'] ?></b></li>
+                <?php endforeach; ?>
+            </ul>
+            <p class="muted small" style="margin:12px 0 0"><?= $block->textHtml('Product list: FeedTrix panel → AI shopping.') ?></p>
+        <?php endif; ?>
+    </section>
+</div>
+<?php endif; ?>
+
+<section class="card card-gap">
+    <div class="card-head"><span class="ico g-green"><?= /* @noEscape */ $icon('sync') ?></span><div><h2><?= $block->textHtml('Integration status') ?></h2><p class="muted small"><?= $block->textHtml('Runs in the background, without your involvement') ?></p></div></div>
+    <div class="checks">
+        <div class="check">
+            <span class="ico g-blue" style="width:34px;height:34px"><?= /* @noEscape */ $icon('sync') ?></span>
+            <div><b><?= $block->textHtml('Product sync') ?></b><span class="state ok"><?= $block->textHtml('Active') ?></span><small><?= $block->textHtml('Price and stock changes in seconds.') ?></small></div>
+        </div>
+        <div class="check">
+            <span class="ico g-slate" style="width:34px;height:34px"><?= /* @noEscape */ $icon('doc') ?></span>
+            <div><b><?= $block->textHtml('AI files') ?></b><?php if (!$settings->llmsEnabled()): ?><span class="state"><?= $block->textHtml('Off in Settings') ?></span><?php else: ?><span class="state ok"><?= $block->textHtml('Served on your domain') ?></span><?php endif; ?>
+                <small class="files"><?php foreach (['/llms.txt', '/llms-full.txt'] as $file): ?><a href="<?= $escaper->escapeUrl($settings->shopUrl().$file) ?>" target="_blank" rel="noopener"><?= $escaper->escapeHtml($file) ?> ↗</a><?php endforeach; ?></small></div>
+        </div>
+        <div class="check">
+            <span class="ico g-pink" style="width:34px;height:34px"><?= /* @noEscape */ $icon('cart') ?></span>
+            <div><b><?= $block->textHtml('AI shopping') ?></b><?php if (!array_filter($feedSwitches)): ?><span class="state"><?= $block->textHtml('Off in Settings') ?></span><?php else: ?><span class="state <?= $feeds ? 'ok' : 'warn' ?>"><?= $feeds ? $block->textHtml('Feeds ready') : $block->textHtml('Preparing') ?></span><?php endif; ?><small><?= $block->textHtml('ChatGPT, Google Merchant and Meta.') ?></small></div>
+        </div>
+    </div>
+</section>
+
+<?php if ($feeds): ?>
+<section class="card card-gap">
+    <div class="card-head"><span class="ico g-pink"><?= /* @noEscape */ $icon('feed') ?></span><div><h2><?= $block->textHtml('Product feeds for ChatGPT, Google and Meta') ?></h2><p class="muted small"><?= $block->textHtml('Customers find the product in AI and buy in your store') ?></p></div></div>
+    <?php foreach ([
+        ['Google Merchant Center', 'XML', (string) ($feeds['google'] ?? ''), 'In Google Merchant Center choose Products → Data sources → Add product source → File from a URL, paste this address and set a daily fetch.'],
+        ['ChatGPT', 'JSONL', (string) ($feeds['acp'] ?? ''), 'In ChatGPT open Business Hub, claim and verify your business profile, then add a hosted feed with this address in the Products section.'],
+        ['Meta: Facebook, Instagram, Meta AI', 'XML', (string) ($feeds['meta'] ?? ''), 'In Meta Commerce Manager choose Catalog → Data sources → Add products → Data feed → Scheduled feed, paste this address and set a daily fetch. The Meta AI shopping assistant (Muse) can recommend products from your Meta catalog.'],
+    ] as [$label, $format, $url, $hint]): if ('' === $url) { continue; } ?>
+        <div class="feed">
+            <div class="feed-head"><b><?= $escaper->escapeHtml($label) ?></b><span class="tag"><?= /* @noEscape */ $format ?></span></div>
+            <p class="muted small" style="margin:4px 0 8px"><?= $block->textHtml($hint) ?></p>
+            <div class="copy">
+                <input type="text" readonly value="<?= $escaper->escapeHtmlAttr($url) ?>" aria-label="<?= $escaper->escapeHtmlAttr($label) ?>" onclick="this.select()">
+                <button type="button" class="btn-copy" data-copy="<?= $escaper->escapeHtmlAttr($url) ?>" data-done="<?= $escaper->escapeHtmlAttr((string) __('Copied ✓')) ?>"><?= $block->textHtml('Copy') ?></button>
+            </div>
+        </div>
+    <?php endforeach; ?>
+</section>
+<?php endif; ?>
+
+<section class="card card-gap">
+    <div class="card-head"><span class="ico g-pink"><?= /* @noEscape */ $icon('feed') ?></span><div><h2><?= $block->textHtml('Store check') ?></h2><p class="muted small"><?= $block->textHtml('robots.txt, sitemap, structured data and what AI bots see in your store') ?></p></div></div>
+    <a class="btn" href="<?= $escaper->escapeUrl($block->auditUrl()) ?>" target="_blank" rel="noopener"><?= $block->textHtml('Run the full AI audit') ?> ↗</a>
+</section>
+<?php endif; ?>
+
+<details class="tech">
+    <summary><?= $block->textHtml('Technical details') ?></summary>
+    <dl class="facts">
+        <div><dt><?= $block->textHtml('Store') ?></dt><dd><?= $escaper->escapeHtml($settings->shopUrl()) ?></dd></div>
+        <?php if (!empty($account['email'])): ?><div><dt><?= $block->textHtml('FeedTrix account') ?></dt><dd><?= $escaper->escapeHtml((string) $account['email']) ?></dd></div><?php endif; ?>
+        <div><dt>Store Key</dt><dd><code><?= $escaper->escapeHtml($settings->storeKey()) ?></code></dd></div>
+        <div><dt><?= $block->textHtml('Module version') ?></dt><dd><?= /* @noEscape */ \FeedTrix\Connector\Model\Settings::VERSION ?></dd></div>
+    </dl>
+    <form method="post" action="<?= /* @noEscape */ $post ?>" style="margin-top:12px;display:flex;gap:8px">
+        <input type="hidden" name="form_key" value="<?= /* @noEscape */ $formKey ?>">
+        <button type="submit" name="op" value="refresh" class="btn btn-ghost"><?= $block->textHtml('Refresh statistics') ?></button>
+    </form>
+    <?php if ([] === $settings->bundled()): ?>
+    <form method="post" action="<?= /* @noEscape */ $post ?>" style="margin-top:8px" onsubmit="return confirm('<?= $escaper->escapeJs((string) __('Disconnect your store from FeedTrix?')) ?>')">
+        <input type="hidden" name="form_key" value="<?= /* @noEscape */ $formKey ?>">
+        <button type="submit" name="op" value="disconnect" class="btn btn-ghost"><?= $block->textHtml('Disconnect') ?></button>
+    </form>
+    <?php endif; ?>
+</details>
+<?php endif; ?>
+</div>
+<script>
+    document.querySelectorAll('.ftx [data-copy]').forEach(function (b) {
+        var label = b.textContent;
+        b.addEventListener('click', function () {
+            var done = function () { b.textContent = b.dataset.done; setTimeout(function () { b.textContent = label; }, 1800); };
+            if (navigator.clipboard) { navigator.clipboard.writeText(b.dataset.copy).then(done, function () { b.previousElementSibling.select(); document.execCommand('copy'); done(); }); }
+            else { b.previousElementSibling.select(); document.execCommand('copy'); done(); }
+        });
+    });
+</script>

@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="footer-container">
+            <block class="FeedTrix\Connector\Block\Badge" name="feedtrix.badge" after="-"/>
+        </referenceContainer>
+        <referenceContainer name="before.body.end">
+            <block class="FeedTrix\Connector\Block\AiSource" name="feedtrix.ai.source" template="FeedTrix_Connector::ai_source.phtml"/>
+            <block class="FeedTrix\Connector\Block\WebMcp" name="feedtrix.webmcp" template="FeedTrix_Connector::webmcp.phtml"/>
+        </referenceContainer>
+    </body>
+</page>

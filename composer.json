@@ -1,0 +1,21 @@
+{
+    "name": "feedtrix/module-connector",
+    "description": "FeedTrix for Magento 2: your store in AI search engines (llms.txt, price and stock webhooks, AI bot statistics, IndexNow).",
+    "type": "magento2-module",
+    "version": "1.1.0",
+    "license": "OSL-3.0",
+    "require": {
+        "php": ">=8.1",
+        "magento/framework": ">=103.0.6",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-inventory": "*",
+        "magento/module-store": "*",
+        "magento/module-sales": "*",
+        "magento/module-checkout": "*",
+        "magento/module-page-cache": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"FeedTrix\\Connector\\": ""}
+    }
+}
